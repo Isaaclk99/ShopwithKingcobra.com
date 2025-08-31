@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vendor Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    table { width:100%; border-collapse:collapse; margin-top:15px; }
+    th,td { border:1px solid #ddd; padding:8px; text-align:center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>📦 Vendor Dashboard</h2>
+  <div>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+  <h3>Add New Product</h3>
+  <form onsubmit="addProduct(event)">
+    <input type="text" id="pname" placeholder="Product Name" required>
+    <input type="number" id="pprice" placeholder="Price" required>
+    <input type="text" id="pimg" placeholder="Image URL" required>
+    
+    <!-- Category Selection -->
+    <select id="pcategory" required>
+      <option value="">Select Category</option>
+      <option value="electronics">Electronics</option>
+      <option value="fashion">Fashion</option>
+      <option value="grocery">Grocery</option>
+      <option value="others">Others</option>
+    </select>
+
+    <button type="submit">Add Product</button>
+  </form>
+
+  <h3>My Products</h3>
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Price</th><th>Image</th><th>Category</th><th>Action</th></tr>
+    </thead>
+    <tbody id="my-products"></tbody>
+  </table>
+</div>
+
+<script src="script.js"></script>
+<script>
+  // Auth Check
+  const user = JSON.parse(localStorage.getItem("loggedInUser"));
+  if(!user || user.role!=="vendor"){ window.location.href="signin.html"; }
+
+  let products = JSON.parse(localStorage.getItem("products")) || [];
+
+  function addProduct(e){
+    e.preventDefault();
+    const name=document.getElementById("pname").value;
+    const price=parseInt(document.getElementById("pprice").value);
+    const img=document.getElementById("pimg").value;
+    const category=document.getElementById("pcategory").value;
+
+    products.push({name,price,img,category,vendor:user.username});
+    localStorage.setItem("products",JSON.stringify(products));
+    renderProducts();
+    e.target.reset();
+  }
+
+  function renderProducts(){
+    const tbody=document.getElementById("my-products");
+    tbody.innerHTML="";
+    products.filter(p=>p.vendor===user.username).forEach((p,idx)=>{
+      tbody.innerHTML += `
+        <tr>
+          <td>${p.name}</td>
+          <td>${p.price} Ks</td>
+          <td><img src="${p.img}" width="60"></td>
+          <td>${p.category}</td>
+          <td><button onclick="deleteProduct(${idx})">Delete</button></td>
+        </tr>
+      `;
+    });
+  }
+
+  function deleteProduct(index){
+    products.splice(index,1);
+    localStorage.setItem("products",JSON.stringify(products));
+    renderProducts();
+  }
+
+  renderProducts();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sign Up</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+  <h2>Create Account</h2>
+  <form onsubmit="signup(event)">
+    <input type="text" id="username" placeholder="Username" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <select id="role" required>
+      <option value="customer">Customer</option>
+      <option value="vendor">Vendor</option>
+    </select>
+    <button type="submit">Sign Up</button>
+  </form>
+  <p>Already have an account? <a href="signin.html">Sign in</a></p>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

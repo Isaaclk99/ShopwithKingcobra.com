@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    table { width:100%; border-collapse:collapse; margin-top:15px; }
+    th,td { border:1px solid #ddd; padding:8px; text-align:center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>⚙️ Admin Dashboard</h2>
+  <div>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+  <h3>Manage Users</h3>
+  <table>
+    <thead>
+      <tr><th>Username</th><th>Role</th><th>Action</th></tr>
+    </thead>
+    <tbody id="user-list"></tbody>
+  </table>
+
+  <h3>All Products</h3>
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Price</th><th>Vendor</th><th>Action</th></tr>
+    </thead>
+    <tbody id="product-list"></tbody>
+  </table>
+</div>
+
+<script src="script.js"></script>
+<script>
+  // Auth Check
+  const user = JSON.parse(localStorage.getItem("loggedInUser"));
+  if(!user || user.role!=="admin"){ window.location.href="signin.html"; }
+
+  let users=JSON.parse(localStorage.getItem("users"))||[];
+  let products=JSON.parse(localStorage.getItem("products"))||[];
+
+  function renderUsers(){
+    const tbody=document.getElementById("user-list");
+    tbody.innerHTML="";
+    users.forEach((u,idx)=>{
+      tbody.innerHTML += `
+        <tr>
+          <td>${u.username}</td>
+          <td>${u.role}</td>
+          <td>${u.role==="admin" ? "❌" : `<button onclick="deleteUser(${idx})">Delete</button>`}</td>
+        </tr>
+      `;
+    });
+  }
+
+  function renderProducts(){
+    const tbody=document.getElementById("product-list");
+    tbody.innerHTML="";
+    products.forEach((p,idx)=>{
+      tbody.innerHTML += `
+        <tr>
+          <td>${p.name}</td>
+          <td>${p.price} Ks</td>
+          <td>${p.vendor||"N/A"}</td>
+          <td><button onclick="deleteProduct(${idx})">Delete</button></td>
+        </tr>
+      `;
+    });
+  }
+
+  function deleteUser(index){
+    users.splice(index,1);
+    localStorage.setItem("users",JSON.stringify(users));
+    renderUsers();
+  }
+
+  function deleteProduct(index){
+    products.splice(index,1);
+    localStorage.setItem("products",JSON.stringify(products));
+    renderProducts();
+  }
+
+  renderUsers();
+  renderProducts();
+</script>
+</body>
+</html>
